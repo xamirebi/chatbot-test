@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { groq } from "@/lib/groq";
+import { getGroq } from "@/lib/groq";
 import { MODEL, SUMMARY_PROMPT } from "@/lib/config";
 import { parseMessages } from "@/lib/validate";
 
@@ -10,7 +10,9 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const messages = parseMessages(body?.messages);
   const previous: string | undefined =
-    typeof body?.summary === "string" && body.summary ? body.summary : undefined;
+    typeof body?.summary === "string" && body.summary
+      ? body.summary
+      : undefined;
 
   if (!messages || messages.length === 0) {
     return Response.json({ error: "Nothing to summarize." }, { status: 400 });
@@ -22,7 +24,7 @@ export async function POST(req: NextRequest) {
     .join("\n");
 
   try {
-    const res = await groq.chat.completions.create({
+    const res = await getGroq().chat.completions.create({
       model: MODEL,
       temperature: 0.5,
       messages: [

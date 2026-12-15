@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f2f4f7;
+  --color-surface: #ffffff;
+  --color-ink: #0f1b33;
+  --color-accent: #2748d8;
+  --color-muted: #5b6577;
+  --color-line: #d5dae3;
+  --color-warn: #b4400b;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

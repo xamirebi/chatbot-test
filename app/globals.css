@@ -10,7 +10,16 @@
   --color-warn: #b4400b;
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
 }
-
+.dark {
+  color-scheme: dark;
+  --color-paper: #0d1220;
+  --color-surface: #161d2e;
+  --color-ink: #e8ecf5;
+  --color-accent: #5b7bff;
+  --color-muted: #9aa4b8;
+  --color-line: #2a3347;
+  --color-warn: #f08a4b;
+}
 body {
   background: var(--color-paper);
   color: var(--color-ink);

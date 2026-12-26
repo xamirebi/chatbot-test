@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage, StreamEvent } from "@/lib/types";
+import ThemeToggle from "@/components/ThemeToggle";
 
 interface Props {
   maxInputTokens: number;
@@ -247,6 +248,7 @@ export default function Chat({
                 />
               </div>
             </div>
+            <ThemeToggle />
             <button
               onClick={reset}
               className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

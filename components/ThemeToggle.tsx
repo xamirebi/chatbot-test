@@ -12,6 +12,18 @@ export default function ThemeToggle() {
     setMounted(true);
   }, []);
 
+  if (!mounted) {
+    return (
+      <button
+        disabled
+        aria-label="Loading theme"
+        className="grid size-9 place-items-center rounded-md border border-line bg-surface"
+      >
+        <span className="size-4" />
+      </button>
+    );
+  }
+
   const isDark = resolvedTheme === "dark";
 
   return (
@@ -20,16 +32,7 @@ export default function ThemeToggle() {
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       className="grid size-9 place-items-center rounded-md border border-line bg-surface hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      {/* Render an empty box until mounted so the server and client HTML match */}
-      {mounted ? (
-        isDark ? (
-          <FiSun size={16} />
-        ) : (
-          <FiMoon size={16} />
-        )
-      ) : (
-        <span className="size-4" />
-      )}
+      {isDark ? <FiSun size={16} /> : <FiMoon size={16} />}
     </button>
   );
 }

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage, StreamEvent } from "@/lib/types";
 import ThemeToggle from "@/components/ThemeToggle";
+import ChatMessages from "./ChatMessages";
+import Footer from "./Footer";
 
 interface Props {
   maxInputTokens: number;
@@ -13,9 +15,9 @@ interface Props {
 
 type Msg = ChatMessage & { id: string; kind?: undefined };
 type Note = { id: string; kind: "note" | "error"; content: string };
-type Item = Msg | Note;
+export type Item = Msg | Note;
 
-const uid = () => Math.random().toString(36).slice(2);
+const uid = () => crypto.randomUUID();
 const isMsg = (i: Item): i is Msg => i.kind === undefined;
 const toApi = (m: Msg): ChatMessage => ({ role: m.role, content: m.content });
 // Rough live estimate; the server does the exact count.
@@ -278,93 +280,27 @@ export default function Chat({
             </div>
           ) : (
             <ul className="space-y-5">
-              {items.map((item) =>
-                item.kind ? (
-                  <li
-                    key={item.id}
-                    className={`border-t pt-2 text-center text-sm ${
-                      item.kind === "error"
-                        ? "border-warn text-warn"
-                        : "border-line text-muted"
-                    }`}
-                  >
-                    {item.content}
-                  </li>
-                ) : item.role === "user" ? (
-                  <li key={item.id} className="flex justify-end">
-                    <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-paper">
-                      {item.content}
-                    </p>
-                  </li>
-                ) : (
-                  <li key={item.id} className="max-w-[85%]">
-                    <p className="whitespace-pre-wrap leading-relaxed">
-                      {item.content || (
-                        <span className="text-muted">Thinking…</span>
-                      )}
-                    </p>
-                  </li>
-                ),
-              )}
+              {items.map((item) => (
+                <ChatMessages key={item.id} item={item} />
+              ))}
             </ul>
           )}
           <div ref={endRef} />
         </div>
       </main>
-
-      <footer className="mx-auto w-full max-w-3xl px-4 pb-4">
-        {limitReached && (
-          <p className="mb-2 text-sm text-warn">
-            You have used all {maxTotalTokens.toLocaleString()} tokens. Start a
-            new chat to continue.
-          </p>
-        )}
-        <div className="flex items-end gap-2 rounded-2xl border border-line bg-surface p-2 focus-within:border-accent">
-          <textarea
-            ref={inputRef}
-            value={input}
-            rows={1}
-            disabled={limitReached}
-            placeholder="Write a message"
-            aria-label="Message"
-            onChange={(e) => {
-              setInput(e.target.value);
-              e.target.style.height = "auto";
-              e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void send();
-              }
-            }}
-            className="max-h-40 flex-1 resize-none bg-transparent px-2 py-1.5 outline-none placeholder:text-muted disabled:opacity-50"
-          />
-          {busy ? (
-            <button
-              onClick={() => abortRef.current?.abort()}
-              className="rounded-xl border border-ink px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              Stop
-            </button>
-          ) : (
-            <button
-              onClick={() => void send()}
-              disabled={!input.trim() || tooLong || limitReached}
-              className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              Send
-            </button>
-          )}
-        </div>
-        <p
-          className={`mt-1.5 text-xs tabular-nums ${tooLong ? "text-warn" : "text-muted"}`}
-        >
-          {tooLong
-            ? `About ${inputEstimate} tokens. Shorten your message to ${maxInputTokens} or fewer.`
-            : `Enter to send, Shift+Enter for a new line. Limit ${maxInputTokens} tokens per message.`}
-        </p>
-      </footer>
+      <Footer
+        limitReached={limitReached}
+        maxTotalTokens={maxTotalTokens}
+        inputRef={inputRef}
+        input={input}
+        setInput={setInput}
+        send={send}
+        busy={busy}
+        abortRef={abortRef}
+        tooLong={tooLong}
+        maxInputTokens={maxInputTokens}
+        inputEstimate={inputEstimate}
+      />
     </div>
   );
 }

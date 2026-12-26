@@ -222,7 +222,9 @@ export default function Chat({
       <header className="border-b border-line">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-4">
           <div>
-            <h1 className="text-lg font-semibold tracking-tight">Chat bot</h1>
+            <h1 className="shrink-0 whitespace-nowrap text-lg font-semibold tracking-tight">
+              Chat bot
+            </h1>
           </div>
           <div className="flex items-center gap-4">
             <div
@@ -251,7 +253,7 @@ export default function Chat({
             <ThemeToggle />
             <button
               onClick={reset}
-              className="rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="shrink-0 whitespace-nowrap rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               New chat
             </button>

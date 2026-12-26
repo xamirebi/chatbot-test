@@ -221,70 +221,128 @@ export default function Chat({
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="border-b border-line">
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-4">
-          <div>
-            <h1 className="shrink-0 whitespace-nowrap text-lg font-semibold tracking-tight">
-              Chat bot
-            </h1>
+      <header className="sticky top-0 z-20 border-b border-line/70 bg-surface/90 backdrop-blur-xl">
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3">
+          {/* Branding */}
+          <div className="flex min-w-0 items-center gap-3">
+            {/* <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white shadow-sm">
+              <span className="text-lg font-bold">N</span>
+            </div> */}
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-semibold tracking-tight text-ink">
+                Chatbot
+              </h1>
+              <p className="text-xs text-muted">AI Assistant</p>
+            </div>
           </div>
-          <div className="flex items-center gap-4">
+
+          {/* Actions */}
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+            {/* Token usage */}
             <div
-              className="w-36"
+              className="hidden w-36 sm:block"
               title={`${usage.input} input / ${usage.output} output tokens`}
             >
-              <div className="flex justify-between text-xs text-muted tabular-nums">
-                <span>Tokens used</span>
-                <span>
+              <div className="mb-1.5 flex items-center justify-between text-[11px] text-muted tabular-nums">
+                <span>Token usage</span>
+                <span className="font-medium text-ink">
                   {total.toLocaleString()} / {maxTotalTokens.toLocaleString()}
                 </span>
               </div>
+
               <div
-                className="mt-1 h-1.5 overflow-hidden rounded-full bg-line"
+                className="h-1.5 overflow-hidden rounded-full bg-line"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={maxTotalTokens}
                 aria-valuenow={total}
               >
                 <div
-                  className={`h-full transition-[width] ${pct > 85 ? "bg-warn" : "bg-accent"}`}
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    pct > 85 ? "bg-warn" : "bg-accent"
+                  }`}
                   style={{ width: `${pct}%` }}
                 />
               </div>
             </div>
+
+            <div className="h-7 w-px bg-line hidden sm:block" />
+
             <ThemeToggle />
+
             <button
               onClick={reset}
-              className="shrink-0 whitespace-nowrap rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex items-center gap-2 rounded-xl bg-accent px-3 py-2 text-sm font-medium text-white shadow-sm transition hover:opacity-90 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              New chat
+              <span className="text-lg leading-none">+</span>
+              <span className="hidden sm:inline">New chat</span>
+              <span className="sm:hidden">New</span>
             </button>
           </div>
         </div>
+        {/* Mobile token usage */}
+        <div className="px-4 pb-2 sm:hidden">
+          {" "}
+          <div className="mb-1 flex justify-between text-[10px] text-muted tabular-nums">
+            {" "}
+            <span>Token usage</span>{" "}
+            <span>
+              {total.toLocaleString()} / {maxTotalTokens.toLocaleString()}
+            </span>{" "}
+          </div>{" "}
+          <div className="h-1 overflow-hidden rounded-full bg-line">
+            {" "}
+            <div
+              className={`h-full transition-all ${pct > 85 ? "bg-warn" : "bg-accent"}`}
+              style={{ width: `${pct}%` }}
+            />{" "}
+          </div>{" "}
+        </div>{" "}
       </header>
       <main
-        className="flex-1 overflow-y-auto scrollbar-gutter-both"
+        className="relative flex-1 overflow-y-auto scrollbar-gutter-both"
         aria-live="polite"
       >
-        <div className="mx-auto w-full max-w-3xl px-4 py-6">
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-8">
           {items.length === 0 ? (
-            <div className="mt-16 max-w-md">
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Ask anything to get started . . .
+            /* Welcome screen */
+            <div className="flex flex-1 flex-col items-center justify-center pb-20 text-center">
+              {/* <div className="mb-6 flex size-16 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+                <span className="text-3xl font-semibold">N</span>
+              </div> */}
+
+              <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+                What can I help you with?
               </h2>
-              {/* <p className="mt-2 text-muted">
-                Messages are limited to {maxInputTokens} tokens. Every{" "}
-                {summarizeEvery} turns, older messages are summarized so the
-                conversation stays within budget.
-              </p> */}
+
+              <p className="mt-3 max-w-sm text-sm leading-6 text-muted">
+                Ask a question, explore an idea, or start a conversation.
+              </p>
+
+              <div className="mt-8 flex flex-wrap justify-center gap-2">
+                {[
+                  "Explain a concept",
+                  "Write some code",
+                  "Brainstorm ideas",
+                ].map((suggestion) => (
+                  <span
+                    key={suggestion}
+                    className="rounded-full border border-line bg-surface px-4 py-2 text-xs text-muted transition hover:border-accent/50 hover:text-ink"
+                  >
+                    {suggestion}
+                  </span>
+                ))}
+              </div>
             </div>
           ) : (
-            <ul className="space-y-5">
+            /* Conversation */
+            <ul className="flex flex-col gap-6 pb-6">
               {items.map((item) => (
                 <ChatMessages key={item.id} item={item} />
               ))}
             </ul>
           )}
+
           <div ref={endRef} />
         </div>
       </main>

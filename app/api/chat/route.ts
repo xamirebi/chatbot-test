@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
                 : []),
               ...messages,
             ],
-            temperature: 1,
+            temperature: 2,
             stream: true,
             reasoning_effort: "low",
             stream_options: { include_usage: true },

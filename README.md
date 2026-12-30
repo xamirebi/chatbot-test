@@ -1,30 +1,64 @@
-# Chat bot (Next.js)
+AI Chatbot
 
-A Next.js + TypeScript + Tailwind port of the Python Groq chat bot.
+Live Demo: https://chatbot-test-nt8r.onrender.com/
 
-## Run
+A simple AI chatbot built with Next.js, TypeScript, and Tailwind CSS, using the Groq API for generating responses.
 
-```bash
+The main goal of this project was to experiment with LLM integration, streaming responses, and managing conversation history without sending the entire chat to the model every time.
+
+Features
+
+- Real-time streaming responses.
+- Automatic conversation summarization every 6 messages.
+- Keeps recent messages while using summaries to preserve older conversation context.
+- Token usage tracking and limits.
+- Live token estimation while typing.
+- Light and dark themes.
+- Responsive chat interface.
+- Ability to stop an ongoing response.
+
+Tech Stack
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Groq API
+- gpt-tokenizer
+
+How it works
+
+When a message is sent, it's passed to the backend, which sends the conversation to the Groq API and streams the response back to the frontend.
+
+One thing I wanted to work on was conversation history management. Instead of sending every previous message with each request, the application periodically summarizes older messages.
+
+Every 6 new messages, a separate LLM call generates an updated summary. The most recent messages are kept as they are, while the older conversation is represented by the summary. This helps reduce token usage without losing the overall context of the conversation.
+
+The app also tracks token usage and has configurable limits to prevent conversations from exceeding the allowed usage.
+
+Running Locally
+
+Clone the repository:
+
+git clone https://github.com/xamirebi/chatbot-test.git
+cd chatbot-test
+
+Install dependencies:
+
 npm install
-cp .env.example .env.local   # add your GROQ_API_KEY
+
+Create a ".env.local" file in the root directory and add your Groq API key:
+
+GROQ_API_KEY=your_api_key
+
+Start the development server:
+
 npm run dev
-```
 
-Open http://localhost:3000.
+Open http://localhost:3000 to use the application.
 
-## How the Python script maps over
+Author
 
-| Python | Next.js |
-| --- | --- |
-| `ChatBot.bot()` streaming | `app/api/chat/route.ts` streams NDJSON events; `components/Chat.tsx` renders them |
-| `summarize()` every 6 turns | `app/api/summarize/route.ts`, triggered by the client every 6 turns; the last 6 messages are kept verbatim |
-| Input token limit | Checked server-side with `gpt-tokenizer`, with a live estimate in the UI |
-| Total token limit | Tracked from API usage; the UI shows a meter and locks input at the limit |
-| `.env` / API key | Server only (`GROQ_API_KEY` in `.env.local`) |
+Amir-Hossein Seyed Ebrahimi
 
-Limits live in `lib/config.ts` and can be overridden with `MAX_INPUT_TOKENS` and `MAX_TOTAL_TOKENS`.
-
-## Notes
-
-- Conversation state lives in the browser, so the total-token limit is a demo-level guard. For real enforcement, store usage per user or session on the server.
-- The summary now covers everything older than the last 6 messages, plus any previous summary.
+"GitHub" (https://github.com/xamirebi)
